@@ -1,0 +1,45 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src blob: data:; form-action 'none'; base-uri 'none'">
+<title>隐卷 · 尽调脱敏工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:24px;background:#eef3f4;color:#183442;font:15px/1.65 'Microsoft YaHei',sans-serif}header,section{border-radius:16px;padding:22px 26px;margin-bottom:16px;background:white;border:1px solid #d8e3e6}header{background:#123140;color:white}h1,h2,p{margin:0 0 10px}h2{font-size:18px}small{font-size:13px;color:#506870}header small{color:#9ce4cf}button,select,input,textarea{border:1px solid #b9ccd0;border-radius:7px;background:white;color:inherit;font:inherit;padding:7px 12px;margin:3px}button{cursor:pointer}button:hover{border-color:#078675}b,.accent{color:#087766}.primary{background:#076e62;color:white;border-color:transparent}button:disabled{opacity:.45;cursor:default}textarea,pre{width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace}pre{padding:12px;background:#f4f8f8;max-height:390px;overflow:auto;user-select:text}#msg{position:sticky;top:0;background:#fff4d8;color:#754213;padding:10px 16px;z-index:2;border-radius:8px;margin-bottom:12px;white-space:pre-wrap}#msg:empty{display:none}#drop{border:2px dashed #bdd8d5;padding:18px;border-radius:10px;text-align:center}canvas{width:100%;touch-action:none;cursor:crosshair;border:1px solid #ccc}summary{cursor:pointer}#map{height:210px}label{display:block;margin:8px 0}#tip{margin:8px 0}#stats{float:right}input[type=text]{max-width:95%}
+</style>
+<header><small>DILIGENCE MASK　 /　 0.4　 ·　 离线版</small><h1>隐卷　尽调脱敏工作台</h1>一个项目，一套代号。只在当前页面处理，刷新即清空。下载的文件请另行保管。</header>
+<div id=msg role=status></div>
+<section><h2>01　导入同一项目的材料</h2>
+<div id=drop><input type=file id=pick hidden multiple accept=".docx,.xlsx,.pptx,.pdf,.txt,.md"><button class=primary id=choose>选择本地文件</button> 或拖入此处　<button id=demo>试用虚构案例</button><button id=self>本机自检</button><button id=clear>清空项目</button><br><small>DOCX · XLSX · PPTX · PDF · UTF-8 TXT / MD　合计 ≤ 35 MB。仅处理可信文件。</small></div>
+<div id=list></div>
+<div id="edges" hidden style="border:1px solid #d2e3df;padding:12px 18px;border-radius:10px;margin-top:14px">
+<b>遮挡页眉与页脚</b>　<small>适用于本批所有 PDF，每页按比例处理</small>
+<div style="display:flex;gap:24px;flex-wrap:wrap"><div><label><input id="topOn" type=checkbox> 页眉</label><input aria-label="页眉高度" id="topPct" type=range value=7 min=1 max=30><output id="topOut">7%</output></div>
+<div><label><input id="bottomOn" type=checkbox> 页脚及底部脚注</label><input aria-label="页脚高度" id="bottomPct" type=range value=8 min=1 max=40><output id="bottomOut">8%</output></div></div>
+<small>原版式 PDF 遮黑边缘，阅读版和文字稿删除与遮挡区相交的整行。脚注较高时调大比例，避免误删正文。勾选后可直接预览阅读版。</small><br>
+<button id="edgeApply">应用并查看原版式</button> <span id="edgeNote"></span></div><div style="padding:12px;background:#eef8f5;margin:12px 0"><b>给别人阅读</b>　<select id=which aria-label="选择阅读稿材料"></select><button class=primary id=quick>预览脱敏阅读版 PDF</button><br><small>导入后可直接预览。仅重排所选 PDF、TXT 或 Markdown 的文字，去掉原始图片与版式。修改字典后再点预览即可。</small></div><div id=proof hidden><h2>外发前复核 · 以下为阅读稿全文</h2><pre style="color:#854318" id=flags></pre><pre id=proofText></pre><small>仅适合文本阅读。复杂表格可能错位，隐藏文字也可能被提取。若有遗漏，请在下方字典补充原文与代号，再重新预览。</small><label><input type=checkbox id=approve> 我已核对阅读稿内容和疑似残留</label><button id=publish class=primary disabled>下载独立阅读版 PDF</button></div>
+<select id=mode><option>综合尽调</option><option>财务尽调</option><option>法律尽调</option><option>业务尽调</option><option>财务报表</option></select> 选择复核重点
+<div id=tip></div><small>Office 导出分析副本，图片清空，外链停用。数字单元格保留，包含账号时请先在源副本中处理。PDF 另导出文本及逐页确认的图像版。</small></section>
+<section id="cuts" hidden>
+<h2>01 B　精简 PDF 报告 <b id="summary"></b></h2>
+<p>先选要剔除的章节，再核对字典。勾选会同时影响文字稿和图像副本。仅在本机显示原文、风险提示和剔除范围。</p>
+<select id="fileNo"></select><button id="history">勾选历史沿革候选</button><button id="none">取消本文件剔除</button>
+<p><small>按 PDF 实际页序计数，封面为 1。目录页不自动勾选。标题按单栏阅读顺序推测，遇到目录、跨栏、页眉和缺少编号时请核对首尾。默认不删除任何内容。</small></p>
+<div id="heads" style="max-height:300px;overflow:auto"></div>
+<label>手动剔除页码或行范围 <input id="spans" type="text" style="width:60%" placeholder="15-38，42，50:3-52:6"></label>
+<small>50:3-52:6 表示第 50 页第 3 行至第 52 页第 6 行，含首尾。使用下方编号，多个范围用逗号分隔。图像版按整行宽度遮盖，可能覆盖同行表格。</small>
+<details><summary>查看原文行号与删除边界（仅本机）</summary><input id="jump" type=number min=1 value=1> 页 <button id="inspect">查看</button><pre id="lines"></pre></details>
+<div id="risk" style="color:#904820;white-space:pre-wrap;max-height:200px;overflow:auto"></div>
+<button id="apply" class="primary">应用范围并更新字典</button>
+<small>只用于被剔除内容的自动候选会移除，手动添加的词保留。变更后请重新检查。</small>
+</section>
+<section><h2>02　核对主体与别名</h2><p>每行填写「原文 = 代号」。将曾用名、简称和全称的右侧改成同一代号即可合并。左侧可修正误识别，删行即保留原文。右侧留空会报错。</p>
+<button id=suggest>补充候选</button><button id=read>导入本地字典</button><input type=file hidden id=dict accept=".txt"><button id=write>保存明文字典（勿外发）</button>
+<textarea id=map spellcheck=false autocomplete=off placeholder="示例：北京示例有限公司 = 标的A&#10;示例科技 = 标的A"></textarea>
+<label><input type=checkbox id=auto checked> 同时遮盖疑似手机、邮箱、身份证、信用代码、案号及带标签的银行账号</label>
+<button id=preview class=primary>生成预览并检查</button> <small>自动规则有误识别风险，特别注意长数字和金额。</small></section>
+<section><h2>03　复核结果 <b id=stats></b></h2><input id=query type=text placeholder="筛选原文或结果" autocomplete=off spellcheck=false><select id=filter><option>全部</option><option>仅改动</option><option>重点复核</option></select><button id=prev>上一组</button><span id=page></span><button id=next>下一组</button><button id=add>将选中文字加入字典</button>
+<pre id=view>等待导入</pre><small>↑ 为原文，↓ 为结果。可在此选中遗漏的人名、地址或简称后加入字典。重点列表按关键词筛选，不保证完整。</small>
+<div id=pdf hidden><h2>PDF 逐页复核</h2>拖动黑框遮挡印章、签名和漏检区域。自动遮盖整个命中的文字块，可能覆盖相邻金额。手动画框会从文本副本移除相交文字块。扫描页无 OCR。<br>
+<button id=left>上一页</button><span id=number></span><button id=right>下一页</button><button id=undo>撤销手动画框</button><button id=ok>确认本页</button><canvas id=paper></canvas></div>
+</section><section><h2>04　导出分析副本</h2><p>建议先导出文字稿，打开复查后再手动提供给模型。文字稿不含图片，可能含隐藏文字或表格错序。完整 ZIP 含图像，须逐页确认。不会自动上传。</p>
+<p>保留原有金额、日期、行业描述会带来反向识别风险。请检查简称、人名、交易细节、隐藏行列和公式。仅分享复核后必要的片段。切勿外发原件或字典。</p>
+<label><input type=checkbox id=check> 我已逐项核对，理解仍可能有遗漏，导出后会再次检查。</label><button class=primary hidden disabled id=textOnly>仅导出分析文字稿（来自 PDF）</button><button disabled id=save>下载完整复核副本 ZIP</button> <small id=status></small></section>
+<details><summary>技术说明及开源许可</summary>规则匹配，不调用模型。PDF.js 负责本地解析。复杂 Office 结构可能被拦截。建议使用独立浏览器配置，关闭扩展与增强拼写检查，下载到非同步目录。<pre id=license></pre></details>
